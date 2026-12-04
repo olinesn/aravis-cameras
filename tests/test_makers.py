@@ -12,6 +12,7 @@ def test_flir():
 	assert makers.by_usb_vendor_id("1E10") is flir and makers.by_usb_vendor_id("1724") is flir
 	assert makers.by_usb_vendor_id("2676") is None
 	assert set(makers.usb_vendor_ids()) >= {"1e10", "1724"}
+	assert flir.display == "FLIR"
 
 
 def test_a_maker_without_a_serial_rule_keeps_the_usb_serial():

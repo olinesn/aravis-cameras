@@ -24,7 +24,7 @@ def test_the_cameras_on_the_driver_their_library_cant_open():
 def test_what_to_do_about_them():
 	wrong = windows.wrong_driver(DEVICES, aravis=True)
 	assert windows.driver_advice(wrong, aravis=True, why=' (flirBackend: "aravis")') == (
-		"Camera 22168577 is on the maker's own driver (PGRUSBCam3), which Aravis can't open (flirBackend: "
+		"Camera 22168577 is on FLIR's own driver (PGRUSBCam3), which Aravis can't open (flirBackend: "
 		"\"aravis\"). Move it to Microsoft's WinUSB driver, as administrator: aravis-cameras-winusb winusb 22168577 "
 		"(Spinnaker then no longer sees it).")
 	both = windows.wrong_driver([usb("00000001", "WINUSB"), usb("00000002", "WINUSB")], aravis=False)

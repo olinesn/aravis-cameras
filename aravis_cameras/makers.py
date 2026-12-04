@@ -15,8 +15,9 @@ cameras, add it to MAKERS, and add a test in tests/test_makers.py.
 
 class Maker:
 	def __init__(self, name, vendor_names, usb_vendor_ids, serial_from_usb=None, windows_driver=None,
-			vendor_library=None):
+			vendor_library=None, display=None):
 		self.name = name
+		self.display = display or name # in messages: "FLIR's own driver"
 		self.vendor_names = tuple(v.lower() for v in vendor_names) # substrings of the vendor names Aravis reports
 		self.usb_vendor_ids = tuple(v.lower() for v in usb_vendor_ids) # ("1e10", "1724")
 		self._serial = serial_from_usb or (lambda serial: serial)
@@ -48,7 +49,7 @@ def hex_serial(usb_serial):
 # FLIR (Teledyne) USB3 Vision cameras. Firmware 1808 says "FLIR"; older firmware (1608) still says
 # "Point Grey Research". Tested: Blackfly S BFS-U3-13Y3M and BFS-U3-28S5C.
 FLIR = Maker("flir", ("flir", "point grey"), ("1e10", "1724"), hex_serial, windows_driver="PGRUSBCam3",
-	vendor_library="Spinnaker")
+	vendor_library="Spinnaker", display="FLIR")
 
 MAKERS = [FLIR]
 

@@ -58,13 +58,15 @@ def driver_advice(wrong, aravis, why=""):
 	what = "Camera {} is".format(serials) if one else "Cameras {} are".format(", ".join(s for s, _, _ in wrong))
 	it = "it" if one else "them"
 	libraries = sorted(set(m.vendor_library or "its maker's library" for _, _, m in wrong))
+	names = sorted(set(m.display for _, _, m in wrong))
+	maker = "{}'s".format(names[0]) if len(names) == 1 else "the maker's" # "FLIR's own driver"
 	if aravis:
 		drivers = sorted(set(service for _, service, _ in wrong))
-		return ("{} on the maker's own driver ({}), which Aravis can't open{}. Move {} to Microsoft's WinUSB driver, "
+		return ("{} on {} own driver ({}), which Aravis can't open{}. Move {} to Microsoft's WinUSB driver, "
 			"as administrator: {} winusb {} ({} then no longer sees {}).".format(
-			what, ", ".join(drivers), why, it, TOOL, serials, " and ".join(libraries), it))
-	return ("{} on Microsoft's WinUSB driver, so {} doesn't find {}. Put {} back on the maker's driver, as "
-		"administrator: {} maker {}{}".format(what, " and ".join(libraries), it, it, TOOL, serials,
+			what, maker, ", ".join(drivers), why, it, TOOL, serials, " and ".join(libraries), it))
+	return ("{} on Microsoft's WinUSB driver, so {} doesn't find {}. Put {} back on {} driver, as "
+		"administrator: {} maker {}{}".format(what, " and ".join(libraries), it, it, maker, TOOL, serials,
 		"; or use Aravis{}.".format(why) if why else "."))
 
 
