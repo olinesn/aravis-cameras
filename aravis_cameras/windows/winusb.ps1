@@ -36,14 +36,16 @@ if ($Command -eq 'spinnaker') { $Command = 'maker' }
 
 function Fail($text) { Write-Host "FAILED: $text" -ForegroundColor Red; exit 1 }
 
-# The vendor's cameras plugged in now: serial number, USB instance ID, driver service, status
-function Cameras {
-	Get-PnpDevice -PresentOnly | Where-Object { $_.InstanceId -match ('^USB\\VID_' + $Vendor + '&PID_[0-9A-F]{4}\\([^\\&]+)$') } | ForEach-Object {
+# The vendor's cameras plugged in now (-All: also those Windows knows but doesn't see now, e.g. a camera still
+# reappearing after its driver changed): serial number, USB instance ID, driver service, status, present
+function Cameras([switch]$All) {
+	$found = if ($All) { Get-PnpDevice } else { Get-PnpDevice -PresentOnly }
+	$found | Where-Object { $_.InstanceId -match ('^USB\\VID_' + $Vendor + '&PID_[0-9A-F]{4}\\([^\\&]+)$') } | ForEach-Object {
 		$usb = $Matches[1]
 		$service = (Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName DEVPKEY_Device_Service -ErrorAction SilentlyContinue).Data
 		$serial = if ($HexSerial) { [string][Convert]::ToUInt32($usb, 16) } else { $usb }
 		[pscustomobject]@{ Serial = $serial; Usb = $usb; Id = $_.InstanceId
-			Service = $service; Status = $_.Status; Name = $_.FriendlyName }
+			Service = $service; Status = $_.Status; Name = $_.FriendlyName; Present = [bool]$_.Present }
 	}
 }
 
@@ -66,7 +68,15 @@ if (-not $Serials) { Fail "name the cameras: aravis-cameras-winusb $Command <ser
 $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $admin) { Fail 'run it as administrator (right-click Windows PowerShell > Run as administrator)' }
 
-if ($Serials -contains 'all') { $chosen = $cams } else {
+if ($Serials -contains 'all') {
+	$chosen = $cams
+	if ($Command -eq 'maker') {
+		# A camera whose driver just changed can be gone from Windows' list for 20 s or more: one still on WinUSB but
+		# not seen now is taken off WinUSB too, or it would be left there (seen on a Blackfly S with firmware 1608)
+		$chosen = @($cams) + @(Cameras -All | Where-Object { -not $_.Present -and $_.Service -eq 'WINUSB' -and
+			$cams.Usb -notcontains $_.Usb })
+	}
+} else {
 	$chosen = foreach ($s in $Serials) {
 		$c = $cams | Where-Object { $_.Serial -eq $s.Trim() -or $_.Usb -eq $s.Trim().ToUpper() }
 		if (-not $c) { Fail "no camera with serial $s and USB vendor ID $Vendor is plugged in (aravis-cameras-winusb list shows them)" }
@@ -150,6 +160,18 @@ foreach ($c in $chosen) {
 		Write-Host "$($c.Serial): taken off WinUSB"
 	}
 	$moved += $c
+}
+if ($Command -eq 'winusb' -and $moved) {
+	# Each camera disappears and comes back on WinUSB, some only 20 s or more later: wait, so what runs next finds it
+	$t0 = Get-Date
+	do {
+		Start-Sleep 2
+		$back = @(Cameras | Where-Object { $moved.Usb -contains $_.Usb -and $_.Service -eq 'WINUSB' -and $_.Status -eq 'OK' })
+	} until ($back.Count -ge $moved.Count -or ((Get-Date) - $t0).TotalSeconds -gt 90)
+	if ($back.Count -lt $moved.Count) {
+		Show @(Cameras)
+		Fail "after 90 s, $($moved.Count - $back.Count) camera(s) were not back on WinUSB. Unplugging and replugging a camera makes Windows look at it again."
+	}
 }
 if ($Command -eq 'maker' -and $moved) {
 	# Windows finds the cameras again and gives each the best driver it has for it: its maker's

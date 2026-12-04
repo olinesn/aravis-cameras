@@ -15,7 +15,7 @@ Importing it needs no Aravis: Aravis is loaded the first time a camera is
 listed or opened (AravisMissing says how to install it).
 """
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 
 from .library import AravisMissing, aravis, version # noqa: F401
 from .camera import Camera, CameraLost, Frame, FrameIncomplete, NoFrame, reopen # noqa: F401

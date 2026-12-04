@@ -18,7 +18,7 @@ Aravis and its Python bindings (PyGObject) come from your system's packages, the
 environment made from it with `--system-site-packages`:
 ```
 sudo apt install gir1.2-aravis-0.8 python3-gi python3-numpy python3-venv aravis-tools aravis-tools-cli
-pip install "aravis-cameras @ git+https://github.com/olinesn/aravis-cameras@v0.1.1"
+pip install "aravis-cameras @ git+https://github.com/olinesn/aravis-cameras@v0.1.2"
 aravis-cameras-list
 ```
 A camera's USB device belongs to root unless a udev rule says otherwise, and Linux's default 16 MB of USB buffer
@@ -34,7 +34,7 @@ then `sudo udevadm control --reload-rules && sudo udevadm trigger`, and add your
 **Windows.** conda-forge has no Aravis, so use [MSYS2](https://www.msys2.org): in its UCRT64 shell,
 ```
 pacman -S mingw-w64-ucrt-x86_64-aravis mingw-w64-ucrt-x86_64-python-gobject mingw-w64-ucrt-x86_64-python-numpy mingw-w64-ucrt-x86_64-python-pip git
-pip install --break-system-packages "aravis-cameras @ git+https://github.com/olinesn/aravis-cameras@v0.1.1"
+pip install --break-system-packages "aravis-cameras @ git+https://github.com/olinesn/aravis-cameras@v0.1.2"
 ```
 Aravis opens a USB camera only on Microsoft's WinUSB driver, and the maker's own software only on the maker's
 driver: on Windows each camera is one or the other. `aravis-cameras-winusb` moves the cameras you name, and only
