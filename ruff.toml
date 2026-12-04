@@ -1,0 +1,4 @@
+# Bugs only, no style
+line-length = 120
+[lint]
+select = ["F", "E9", "B006", "B008", "B015", "B018", "PLE"]

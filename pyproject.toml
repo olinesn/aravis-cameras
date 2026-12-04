@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aravis-cameras"
+version = "0.1.0"
+description = "Machine-vision cameras (FLIR, and more to come) through Aravis, the open-source GenICam library, without the maker's own software"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+dependencies = ["numpy"]
+classifiers = ["License :: OSI Approved :: MIT License", "Programming Language :: Python :: 3",
+	"Operating System :: POSIX :: Linux", "Operating System :: Microsoft :: Windows",
+	"Topic :: Scientific/Engineering :: Image Recognition"]
+
+[project.optional-dependencies]
+# Aravis's Python bindings. On Ubuntu prefer the system's python3-gi (README, "Install"): pip builds PyGObject from
+# source and needs GObject's development files.
+gi = ["PyGObject"]
+test = ["pytest"]
+
+[project.urls]
+Source = "https://github.com/olinesn/aravis-cameras"
+
+[project.scripts]
+aravis-cameras-list = "aravis_cameras.cli:list_main"
+aravis-cameras-link-reset = "aravis_cameras.linkreset:main"
+aravis-cameras-stream-test = "aravis_cameras.streamtest:main"
+aravis-cameras-winusb = "aravis_cameras.windows:main"
+
+[tool.setuptools]
+packages = ["aravis_cameras"]
+
+[tool.setuptools.package-data]
+aravis_cameras = ["windows/*.ps1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
