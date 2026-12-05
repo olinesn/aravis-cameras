@@ -47,6 +47,18 @@ def test_opening_is_tried_again_while_another_process_has_it(arv):
 		devices.open_device(TOPB[0], retry_s=0.0) # not for ever
 
 
+def test_a_listing_handed_to_another_process_needs_no_listing_there(arv):
+	text = devices.as_text(devices.list_devices())
+	devices.seen.clear()
+	updates = arv.updates
+	adopted = devices.adopt(text)
+	assert list(adopted) == [TOPB[0], TOPC[0]] and arv.updates == updates # no listing
+	assert [d.serial for d in adopted.values()] == ["19490066", "19060810"]
+	assert [d.maker for d in adopted.values()] == [makers.FLIR, makers.FLIR]
+	assert devices.device(TOPC[0]).serial == "19060810" and arv.updates == updates
+	assert devices.open_device(TOPC[0]) is not None
+
+
 def test_without_aravis_the_error_says_how_to_install_it(monkeypatch):
 	library.use(None)
 	monkeypatch.setitem(sys.modules, "gi", None) # import gi fails

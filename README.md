@@ -18,7 +18,7 @@ Aravis and its Python bindings (PyGObject) come from your system's packages, the
 environment made from it with `--system-site-packages`:
 ```
 sudo apt install gir1.2-aravis-0.8 python3-gi python3-numpy python3-venv aravis-tools aravis-tools-cli
-pip install "aravis-cameras @ git+https://github.com/olinesn/aravis-cameras@v0.1.2"
+pip install "aravis-cameras @ git+https://github.com/olinesn/aravis-cameras@v0.1.3"
 aravis-cameras-list
 ```
 A camera's USB device belongs to root unless a udev rule says otherwise, and Linux's default 16 MB of USB buffer
@@ -34,7 +34,7 @@ then `sudo udevadm control --reload-rules && sudo udevadm trigger`, and add your
 **Windows.** conda-forge has no Aravis, so use [MSYS2](https://www.msys2.org): in its UCRT64 shell,
 ```
 pacman -S mingw-w64-ucrt-x86_64-aravis mingw-w64-ucrt-x86_64-python-gobject mingw-w64-ucrt-x86_64-python-numpy mingw-w64-ucrt-x86_64-python-pip git
-pip install --break-system-packages "aravis-cameras @ git+https://github.com/olinesn/aravis-cameras@v0.1.2"
+pip install --break-system-packages "aravis-cameras @ git+https://github.com/olinesn/aravis-cameras@v0.1.3"
 ```
 Aravis opens a USB camera only on Microsoft's WinUSB driver, and the maker's own software only on the maker's
 driver: on Windows each camera is one or the other. `aravis-cameras-winusb` moves the cameras you name, and only
@@ -114,7 +114,10 @@ mid-recording was back in about 2 s.
   "Point Grey Research".
 - On Windows, WinUSB lets one process at a time open a camera, and listing the cameras opens each one briefly. With a
   process per camera starting together, a listing missed cameras and opens failed ("USB device with GUID ... not
-  found") until listing repeated until stable and opening retried (`devices.py`).
+  found"). Listing until stable and retrying opens helped but still lost a camera in 1 of 2 eight-camera recordings: a
+  process that lists after the others have opened their cameras never sees them. What works: list once, in the
+  process that starts the others, before any camera is opened, and hand the listing over (`devices.as_text()` in the
+  parent, `devices.adopt()` in each child).
 - On a colour Blackfly S, Mono8 turns the camera's ISP on, which caps it at 41.7 fps; Bayer formats turn it off.
 - On Windows, `time.monotonic_ns()` ticks every ~16 ms: time arrivals with `time.perf_counter_ns()`.
 - Three cameras on one USB hub on a 5 Gbit/s link topped out near 85 fps each at 1280 × 1024, whatever the library.

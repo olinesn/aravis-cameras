@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aravis-cameras"
-version = "0.1.2"
+version = "0.1.3"
 description = "Machine-vision cameras (FLIR, and more to come) through Aravis, the open-source GenICam library, without the maker's own software"
 readme = "README.md"
 license = {text = "MIT"}

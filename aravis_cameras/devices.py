@@ -9,7 +9,16 @@ process has open that moment, and opening one can fail with "USB device with
 GUID ... not found". list_devices() lists until a listing adds nothing new, and
 open_device() tries again for a few seconds. Before this, 1 to 3 of 8 cameras
 were left out of each of three recordings on a Windows PC (December 2026).
+
+That still lost a camera in 1 of 2 eight-camera recordings: a process that
+lists after the others have opened their cameras never sees those cameras,
+however often it lists. So a program that starts a process per camera lists
+once, in the process that starts them, before any camera is opened, and hands
+the listing to them: as_text() in the parent, adopt() in each child, which then
+lists no more. With that, three eight-camera recordings in a row got every
+frame on every camera.
 """
+import json
 import time
 
 from . import makers
@@ -71,6 +80,28 @@ def list_devices():
 		more = {k: v for k, v in list_once().items() if k not in found}
 		found.update(more)
 		quiet = 0 if more else quiet + 1
+	return found
+
+
+def as_text(found):
+	"""
+	A listing ({device ID: Device}, as list_devices() gives it) as text, for
+	processes this one starts: each reads it back with adopt() instead of
+	listing again (module notes). Plain JSON of strings.
+	"""
+	return json.dumps({d.id: [d.vendor, d.model, d.usb_serial, d.protocol] for d in found.values()})
+
+
+def adopt(text):
+	"""
+	The listing as_text() made in another process, as {device ID: Device},
+	without listing; each camera is also kept in `seen`, so device() and
+	open_device() use it.
+	"""
+	found = {}
+	for device_id, (vendor, model, usb_serial, protocol) in json.loads(text).items():
+		found[device_id] = Device(device_id, vendor, model, usb_serial, protocol)
+	seen.update(found)
 	return found
 
 
