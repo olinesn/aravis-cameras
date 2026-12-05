@@ -29,7 +29,7 @@ def test_settings_as_campy_makes_them(arv):
 	assert cam.set_gain(5) == 5.0 and f["GainAuto"] == "Off"
 	assert cam.set_gamma(0.6) == 0.6 and f["GammaEnable"] is True
 	assert cam.set_gamma("Off") == "Off" and f["GammaEnable"] is False
-	cam.set_chunks()
+	assert cam.set_chunks() is True
 	assert cam.arv.chunks == "FrameID,Timestamp"
 	assert cam.set_frame_rate(None) == {"rate": None, "most": None} # triggered: no cap
 	cam.set_trigger("Line3")
@@ -38,6 +38,27 @@ def test_settings_as_campy_makes_them(arv):
 	assert cam.dev.written[-1] == ("TriggerMode", "On") # last: TriggerMode On locks the rest
 	cam.allocate_buffers(10)
 	assert len(cam.stream.pushed) == 10
+
+
+def test_a_camera_without_a_gain_in_db_or_chunk_data(arv):
+	# As Aravis's fake camera: GainRaw only (its own units, not dB), and no ChunkModeActive. Its gain is left as it
+	# is and said (None); chunks are left off (False), and frames still have their IDs and times (the buffer's)
+	cam = opened(arv)
+	f = cam.dev.features
+	for name in ("Gain", "ChunkModeActive"):
+		del f[name]
+	f["GainRaw"] = 3
+	assert cam.set_gain(5) is None and f["GainRaw"] == 3
+	assert cam.set_chunks() is False and cam.arv.chunks is None
+	f["GainAbs"] = 0.0 # an older camera's name for the gain in dB
+	cam.dev.bounds["GainAbs"] = (0.0, 24.0)
+	assert cam.set_gain(30) == 24.0
+
+
+def test_grabbing_before_buffers_says_so(arv):
+	cam = opened(arv)
+	with pytest.raises(RuntimeError, match="allocate_buffers"):
+		cam.grab()
 
 
 def test_bayer_turns_the_isp_off(arv):

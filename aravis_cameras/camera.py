@@ -38,6 +38,7 @@ LINK_LIMIT_HEADROOM = 1.1 # "auto" link limit: raised when it is below what the 
 # A setting's feature names, tried in order: the standard's first, then older or other makers' names
 NAMES = {
 	"exposure": ("ExposureTime", "ExposureTimeAbs"),
+	"gain": ("Gain", "GainAbs"), # in dB; a camera with only GainRaw (its own units) has none
 	"frame_rate": ("AcquisitionFrameRate", "AcquisitionFrameRateAbs"),
 	"resulting_frame_rate": ("AcquisitionResultingFrameRate", "ResultingFrameRate", "ResultingFrameRateAbs"),
 }
@@ -208,13 +209,21 @@ class Camera:
 		return dev.get_float_feature_value(name)
 
 	def set_gain(self, db):
-		"""Auto gain off and the gain set, within the camera's range. Returns it (dB)."""
+		"""
+		Auto gain off and the gain set, within the camera's range. Returns it
+		(dB), or None on a camera without a gain in dB (only GainRaw, in its
+		own units, as Aravis's fake camera and older cameras of other makers):
+		its gain is then left as it is.
+		"""
 		dev = self.dev
+		name = self.name("gain")
+		if name is None:
+			return None
 		if self.feature("GainAuto") is not None:
 			dev.set_string_feature_value("GainAuto", "Off")
-		lo, hi = dev.get_float_feature_bounds("Gain")
-		dev.set_float_feature_value("Gain", min(max(float(db), lo), hi))
-		return dev.get_float_feature_value("Gain")
+		lo, hi = dev.get_float_feature_bounds(name)
+		dev.set_float_feature_value(name, min(max(float(db), lo), hi))
+		return dev.get_float_feature_value(name)
 
 	def set_gamma(self, value):
 		"""
@@ -233,8 +242,16 @@ class Camera:
 		return round(dev.get_float_feature_value("Gamma"), 4)
 
 	def set_chunks(self, chunks="FrameID,Timestamp"):
-		"""Chunk data on (ChunkModeActive too), with these chunks."""
+		"""
+		Chunk data on (ChunkModeActive too), with these chunks. Returns False,
+		and changes nothing, on a camera without chunk data (ChunkModeActive),
+		as Aravis's fake camera: Frame's frame_id and timestamp come from the
+		stream's buffer either way.
+		"""
+		if self.feature("ChunkModeActive") is None:
+			return False
 		self.arv.set_chunks(chunks)
+		return True
 
 	def set_link_limit(self, setting, frame_rate):
 		"""
@@ -370,6 +387,8 @@ class Camera:
 		or CameraLost: on Aravis's control-lost signal, when the camera no longer
 		answers, or after BROKEN_STREAM_S of nothing but incomplete frames.
 		"""
+		if self.stream is None:
+			raise RuntimeError("no stream to grab from: allocate_buffers() first")
 		buf = self.stream.timeout_pop_buffer(timeout_us)
 		now = time.monotonic()
 		if self.gone:

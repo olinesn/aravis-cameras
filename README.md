@@ -18,7 +18,7 @@ Aravis and its Python bindings (PyGObject) come from your system's packages, the
 environment made from it with `--system-site-packages`:
 ```
 sudo apt install gir1.2-aravis-0.8 python3-gi python3-numpy python3-venv aravis-tools aravis-tools-cli
-pip install "aravis-cameras @ git+https://github.com/olinesn/aravis-cameras@v0.1.3"
+pip install "aravis-cameras @ git+https://github.com/olinesn/aravis-cameras@v0.1.4"
 aravis-cameras-list
 ```
 A camera's USB device belongs to root unless a udev rule says otherwise, and Linux's default 16 MB of USB buffer
@@ -34,7 +34,7 @@ then `sudo udevadm control --reload-rules && sudo udevadm trigger`, and add your
 **Windows.** conda-forge has no Aravis, so use [MSYS2](https://www.msys2.org): in its UCRT64 shell,
 ```
 pacman -S mingw-w64-ucrt-x86_64-aravis mingw-w64-ucrt-x86_64-python-gobject mingw-w64-ucrt-x86_64-python-numpy mingw-w64-ucrt-x86_64-python-pip git
-pip install --break-system-packages "aravis-cameras @ git+https://github.com/olinesn/aravis-cameras@v0.1.3"
+pip install --break-system-packages "aravis-cameras @ git+https://github.com/olinesn/aravis-cameras@v0.1.4"
 ```
 Aravis opens a USB camera only on Microsoft's WinUSB driver, and the maker's own software only on the maker's
 driver: on Windows each camera is one or the other. `aravis-cameras-winusb` moves the cameras you name, and only
@@ -58,8 +58,8 @@ camera.prepare()                                # stopped, trigger off: most set
 camera.set_pixel_format("Mono8")
 camera.set_frame_size(1280, 1024)               # centred on the sensor
 camera.set_exposure(2000)                       # µs, auto exposure off
-camera.set_gain(5)                              # dB, auto gain off
-camera.set_chunks()                             # FrameID and Timestamp
+camera.set_gain(5)                              # dB, auto gain off (None: no gain in dB, left as it is)
+camera.set_chunks()                             # FrameID and Timestamp (False: no chunk data)
 camera.set_link_limit("auto", 60)               # raises a USB link limit too low for 60 fps
 camera.set_frame_rate(None)                     # triggered: no frame-rate cap (free-running: the rate)
 camera.set_trigger("Line3")                     # last: TriggerMode On locks the rest

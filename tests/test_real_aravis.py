@@ -37,6 +37,28 @@ def test_the_fake_camera_is_listed_with_its_serial(real):
 	assert v is None or v.startswith("0.8.")
 
 
+def test_every_setting_campy_makes_on_the_fake_camera(real):
+	# The order campy makes them in (campy/cameras/flir_aravis.py LoadSettings), through the real bindings: each
+	# either made or left as it is where the fake camera has no such feature (no gain in dB, no chunk data, no link
+	# limit, no frame-rate cap switch, no gamma)
+	cam = Camera(fake_camera(real).id)
+	try:
+		cam.prepare()
+		assert cam.set_pixel_format("Mono8") is None
+		assert cam.set_frame_size(320, 240) == (320, 240)
+		assert cam.set_exposure(2000) == pytest.approx(2000, rel=0.01)
+		assert cam.set_gain(0) is None # GainRaw only
+		assert cam.set_gamma(0.6) is None
+		assert cam.set_chunks() is False
+		assert cam.set_link_limit("auto", 25) is None
+		assert cam.set_frame_rate(25) is None
+		cam.set_trigger(None)
+		assert cam.read("TriggerMode") == "Off"
+		cam.allocate_buffers(10)
+	finally:
+		cam.close()
+
+
 def test_frames_from_the_fake_camera(real):
 	cam = Camera(fake_camera(real).id)
 	try:

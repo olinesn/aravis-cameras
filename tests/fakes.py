@@ -152,7 +152,7 @@ def blackfly(**changes):
 		TriggerActivation="RisingEdge", TriggerOverlap="Off", AcquisitionMode="Continuous",
 		AcquisitionFrameRateEnable=False, AcquisitionFrameRate=60.0, AcquisitionResultingFrameRate=170.2,
 		DeviceLinkThroughputLimit=380_000_000, DeviceLinkSpeed=500_000_000, PayloadSize=1280 * 1024 + 52, DeviceUptime=100,
-		DeviceFirmwareVersion="1808.0.120.0")
+		DeviceFirmwareVersion="1808.0.120.0", ChunkModeActive=False)
 	features.update(changes)
 	return Device(**features)
 
